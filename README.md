@@ -107,7 +107,7 @@ instead. The job treats that response as a failure, and the startup check preven
 
 Create a dedicated user for the job (e.g. `purge-job@<your domain>`, role admin) and an API key for it
 (Administration → List Users → the user → Auth keys). That way the MISP audit log shows exactly which
-deletions came from the job. The job's HTTP User-Agent is `PyMISP <version> - Python 3.12 - misp-attachment-purge/<version>`.
+deletions came from the job. The job's HTTP User-Agent is `PyMISP <version> - Python 3.14 - misp-attachment-purge/<version>`.
 
 ## Configuration
 
@@ -228,7 +228,7 @@ your MISP at the next scheduled run, untested. Upgrade by changing the tag on th
 ## Development
 
 ```bash
-python3.12 -m venv .venv
+python3.14 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/pytest
 docker build -t misp-attachment-purge:dev .

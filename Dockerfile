@@ -1,6 +1,8 @@
-# Pinned by digest (python 3.12.16, Debian trixie slim) so Dependabot opens a PR
-# whenever the base image is rebuilt with security fixes.
-FROM python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+# Pinned by digest (python 3.14.10 on Alpine) so Dependabot opens a PR
+# whenever the base image is rebuilt with security fixes. Alpine: about half the
+# download of the Debian slim image and far fewer OS packages to patch. All
+# dependencies ship musllinux wheels, so nothing is compiled.
+FROM python:3.14.10-alpine@sha256:9585527f17c3a40b81ccc6ddaedf7c50752e761dab54968009f7a4b634d4cc67
 
 ARG VERSION=dev
 ARG REVISION=unknown
@@ -25,8 +27,8 @@ COPY requirements.txt .
 # pip is not needed at run time: removing it keeps it out of image scans.
 RUN pip install --no-cache-dir -r requirements.txt \
     && pip uninstall -y pip \
-    && groupadd --gid 10001 purge \
-    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin purge
+    && addgroup -S -g 10001 purge \
+    && adduser -S -D -H -u 10001 -G purge -s /sbin/nologin purge
 
 COPY purge/ purge/
 RUN python -m compileall -q purge
