@@ -1,0 +1,15 @@
+# Runtime dependencies, all pinned exactly (Dependabot opens PRs for updates).
+# PyMISP 3.0.0 is the version MISP 2.5.53 recommends (pyMispVersion in
+# app/Controller/AppController.php); it supports MISP 2.5 and 3.0.
+pymisp==3.0.0
+
+# Transitive dependencies of pymisp, pinned for reproducible images
+certifi==2026.11.20
+charset-normalizer==3.5.3
+Deprecated==3.0.1
+idna==3.21
+python-dateutil==4.0.0
+requests==2.34.2
+tzdata==2026.6
+urllib3==2.8.0
+wrapt==2.5.2

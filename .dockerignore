@@ -1,0 +1,5 @@
+# Only requirements.txt and purge/ are needed in the build context
+*
+!requirements.txt
+!purge/
+purge/**/__pycache__
