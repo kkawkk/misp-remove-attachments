@@ -3,7 +3,7 @@ name: Build
 # Published tags (ghcr.io/<owner>/misp-attachment-purge):
 #   sha-<short sha>   every push to main and every v* tag
 #   latest            current main branch
-#   1.2.3             from a git tag v1.2.3
+#   1.2.3             from a git tag v1.2.3 (plus a GitHub Release, see the release job)
 # Pull requests are tested, built and scanned, but never pushed.
 on:
   push:
@@ -51,6 +51,10 @@ jobs:
     permissions:
       contents: read
       packages: write        # push to ghcr.io
+    outputs:
+      image: ${{ steps.image.outputs.name }}
+      version: ${{ steps.meta.outputs.version }}
+      digest: ${{ steps.push.outputs.digest }}
     env:
       PUSH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
 
@@ -129,6 +133,7 @@ jobs:
 
       # Same inputs as above: the layers come from the build cache
       - name: Push
+        id: push
         if: env.PUSH == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -143,3 +148,31 @@ jobs:
           provenance: mode=max
           sbom: true
           cache-from: type=gha
+
+  # A git tag v1.2.3 also creates a GitHub Release, after the image is pushed.
+  # Notes: the image reference (tag and digest) plus the PRs merged since the
+  # previous release. Tags with a suffix (v1.2.3-rc1) become pre-releases.
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # create the release
+    steps:
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          IMAGE: ${{ needs.build.outputs.image }}
+          VERSION: ${{ needs.build.outputs.version }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::$TAG is not a semver tag (vMAJOR.MINOR.PATCH[-suffix]); no release created"
+            exit 1
+          fi
+          extra=()
+          [[ "$TAG" == *-* ]] && extra+=(--prerelease)
+          notes="Image: \`${IMAGE}:${VERSION}\`"$'\n\n'"Digest: \`${IMAGE}@${DIGEST}\`"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$TAG" --generate-notes --notes "$notes" "${extra[@]}"

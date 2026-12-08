@@ -272,7 +272,10 @@ The PyMISP calls used:
   Advanced Security).
 - `.github/dependabot.yml`: weekly PRs for GitHub Actions (SHA pins), the base image digest and pip pins.
 
-To release: `git tag v1.0.0 && git push origin v1.0.0`, then deploy that tag. After the first push, the GHCR
+To release: `git tag v1.0.0 && git push origin v1.0.0`. After the image is pushed, the `release` job creates a
+GitHub Release with the image tag and digest and the PRs merged since the previous release (tags like
+`v1.1.0-rc1` become pre-releases; a tag that is not `vMAJOR.MINOR.PATCH[-suffix]` fails the job). Then deploy that
+tag. After the first push, the GHCR
 package is private by default (GitHub → your profile → Packages → the package → Package settings).
 
 ## License
